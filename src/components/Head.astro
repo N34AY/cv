@@ -1,0 +1,53 @@
+---
+import { getCollection } from 'astro:content';
+
+const {
+  title = "Dmytro Penziakov CV",
+  description = "Dmytro Penziakov is a skilled Full Stack Developer with expertise in building robust web applications. Explore his portfolio and projects to see his work in action.",
+  ...props
+} = Astro.props;
+
+const [header] = await getCollection('header');
+const contacts = (await getCollection('contacts')).sort((a, b) => a.data.order - b.data.order);
+const jobs = (await getCollection('experience')).sort(
+  (a, b) => b.data.startDate.valueOf() - a.data.startDate.valueOf()
+);
+const currentJob = jobs.find((job) => !job.data.endDate);
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const personJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: header.data.name,
+  jobTitle: header.data.title,
+  description: header.data.tagline,
+  url: canonicalURL.href,
+  ...(currentJob ? { worksFor: { '@type': 'Organization', name: currentJob.data.company } } : {}),
+  sameAs: contacts.filter((c) => c.data.href?.startsWith('http')).map((c) => c.data.href),
+};
+---
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width" />
+  <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+  <link rel="icon" href={`${base}/favicon.ico`} />
+  <meta name="generator" content={Astro.generator} />
+  <title>{title}</title>
+
+  <link rel="canonical" href={canonicalURL} />
+  <link rel="sitemap" href={`${base}/sitemap-index.xml`} type="application/xml" />
+  <link rel="alternate" type="application/json" href={`${base}/resume.json`} title="Resume (JSON Resume format)" />
+  <meta name="description" content={description} />
+
+  <!-- Open Graph tags -->
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={Astro.site} />
+
+  <!-- Structured data for search engines and AI agents -->
+  <script type="application/ld+json" set:html={JSON.stringify(personJsonLd)} is:inline />
+</head>

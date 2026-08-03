@@ -1,0 +1,60 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+
+const { id } = Astro.props;
+
+const jobs = (await getCollection('experience')).sort(
+  (a: CollectionEntry<'experience'>, b: CollectionEntry<'experience'>) =>
+    b.data.startDate.valueOf() - a.data.startDate.valueOf()
+);
+
+const dateFormat = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short' });
+const formatRange = (start: Date, end?: Date) =>
+  `${dateFormat.format(start)} — ${end ? dateFormat.format(end) : 'Present'}`;
+---
+
+<section
+  id={id}
+  aria-labelledby={id ? `${id}-heading` : undefined}
+  class="mx-auto max-w-3xl px-6 py-10"
+>
+  <h2
+    id={id ? `${id}-heading` : undefined}
+    class="text-2xl font-semibold text-slate-900"
+  >
+    Experience
+  </h2>
+  <div class="mt-4 space-y-8">
+    {jobs.map(async (entry) => {
+      const { Content } = await render(entry);
+      const { company, companyUrl, role, startDate, endDate } = entry.data;
+      return (
+        <article>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+            <h3 class="text-lg font-medium text-slate-900">
+              {role} ·{" "}
+              {companyUrl ? (
+                <a
+                  href={companyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-blue-600 underline decoration-blue-300 underline-offset-4 hover:text-blue-700 hover:decoration-blue-500"
+                >
+                  {company}
+                </a>
+              ) : (
+                company
+              )}
+            </h3>
+            <span class="text-sm text-slate-500">
+              {formatRange(startDate, endDate)}
+            </span>
+          </div>
+          <div class="mt-2 leading-relaxed text-slate-700 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mt-1">
+            <Content />
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</section>

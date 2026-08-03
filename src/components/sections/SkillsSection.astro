@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+
+const { id } = Astro.props;
+
+const groups = (await getCollection('skills')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+---
+
+<section
+  id={id}
+  aria-labelledby={id ? `${id}-heading` : undefined}
+  class="mx-auto max-w-3xl px-6 py-8"
+>
+  <h2
+    id={id ? `${id}-heading` : undefined}
+    class="text-2xl font-semibold text-slate-900"
+  >
+    Skills
+  </h2>
+  <div class="mt-3 space-y-2.5">
+    {groups.map(({ data }) => (
+      <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <h3 class="shrink-0 text-xs font-medium uppercase tracking-wide text-slate-500">
+          {data.category}:
+        </h3>
+        <ul class="flex flex-wrap gap-1.5">
+          {data.items.map((item) => (
+            <li class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>

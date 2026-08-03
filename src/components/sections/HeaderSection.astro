@@ -1,0 +1,46 @@
+---
+import { getCollection, render } from 'astro:content';
+
+const { id } = Astro.props;
+
+const [entry] = await getCollection('header');
+const { Content } = await render(entry);
+const { name, title, tagline, location } = entry.data;
+
+const contacts = (await getCollection('contacts')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<header
+  id={id}
+  class="mx-auto max-w-3xl px-6 py-16 text-center"
+>
+  <h1 class="text-4xl font-bold tracking-tight text-slate-900">
+    {name}
+  </h1>
+  <p class="mt-2 text-xl text-slate-600">
+    {title}
+  </p>
+  {tagline && <p class="mt-1 text-slate-500">{tagline}</p>}
+  {location && <p class="mt-1 text-sm text-slate-500">{location}</p>}
+  <ul class="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1">
+    {contacts.map(({ data }) => (
+      <li>
+        {data.href ? (
+          <a
+            href={data.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-sm text-blue-600 underline decoration-blue-300 underline-offset-4 hover:text-blue-700 hover:decoration-blue-500"
+          >
+            {data.label}
+          </a>
+        ) : (
+          <span class="text-sm text-slate-700">{data.label}</span>
+        )}
+      </li>
+    ))}
+  </ul>
+  <div class="mt-6 max-w-2xl text-left leading-relaxed text-slate-700">
+    <Content />
+  </div>
+</header>
