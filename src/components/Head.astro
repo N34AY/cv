@@ -12,20 +12,38 @@ const contacts = (await getCollection('contacts')).sort((a, b) => a.data.order -
 const jobs = (await getCollection('experience')).sort(
   (a, b) => b.data.startDate.valueOf() - a.data.startDate.valueOf()
 );
+const skillGroups = await getCollection('skills');
 const currentJob = jobs.find((job) => !job.data.endDate);
+const email = contacts.find((c) => c.data.label.toLowerCase() === 'email')?.data.value;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
+const personDescription = header.data.tagline || header.body?.split(/\n\s*\n/)[0]?.trim();
+
 const personJsonLd = {
-  '@context': 'https://schema.org',
   '@type': 'Person',
   name: header.data.name,
   jobTitle: header.data.title,
-  description: header.data.tagline,
+  description: personDescription,
   url: canonicalURL.href,
+  ...(email ? { email: `mailto:${email}` } : {}),
+  ...(header.data.location ? { address: header.data.location } : {}),
   ...(currentJob ? { worksFor: { '@type': 'Organization', name: currentJob.data.company } } : {}),
+  knowsAbout: skillGroups.flatMap((group) => group.data.items),
   sameAs: contacts.filter((c) => c.data.href?.startsWith('http')).map((c) => c.data.href),
+  seeks: {
+    '@type': 'Demand',
+    name: 'Part-time or project-based software engineering work',
+  },
+};
+
+const profilePageJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  name: title,
+  url: canonicalURL.href,
+  mainEntity: personJsonLd,
 };
 ---
 
@@ -49,5 +67,8 @@ const personJsonLd = {
   <meta property="og:url" content={Astro.site} />
 
   <!-- Structured data for search engines and AI agents -->
-  <script type="application/ld+json" set:html={JSON.stringify(personJsonLd)} is:inline />
+  <script type="application/ld+json" set:html={JSON.stringify(profilePageJsonLd)} is:inline />
+
+  <!--- GoatCounter tracking script -->
+  <script data-goatcounter="https://n34ay.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
