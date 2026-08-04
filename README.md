@@ -1,46 +1,42 @@
-# Astro Starter Kit: Basics
+# Dmytro Penziakov — CV
 
-```sh
-npm create astro@latest -- --template basics
-```
+Personal CV / resume site, built with [Astro](https://astro.build) and Tailwind CSS.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+**Live site:** https://n34ay.github.io/cv/
 
-## 🚀 Project Structure
+## About
 
-Inside of your Astro project, you'll see the following folders and files:
+The page is made of four sections — header/about, skills, experience, and contacts — each rendered from Markdown/MDX content collections, so updating the CV is just a matter of editing content files, not code.
+
+It also exposes machine-readable versions of the CV for search engines, recruiters' tools, and AI agents:
+
+- [`/llms.txt`](https://n34ay.github.io/cv/llms.txt) — a plain-text summary following the [llms.txt](https://llmstxt.org/) convention
+- [`/resume.json`](https://n34ay.github.io/cv/resume.json) — the CV in [JSON Resume](https://jsonresume.org/schema/) format
+- `Person`/`ProfilePage` JSON-LD structured data embedded in the page `<head>`
+
+## Editing content
+
+All CV content lives under `src/content/`:
 
 ```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+src/content/
+├── header/       # name, title, tagline, location, intro (single entry)
+├── skills/       # one file per skill category
+├── experience/   # one file per job
+└── contacts/     # one file per contact method (email, GitHub, LinkedIn, ...)
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+Each collection's schema is defined in `src/content.config.ts`. Add, edit, or remove `.mdx` files in these folders to update the site — no component changes needed.
 
-## 🧞 Commands
+## Development
 
-All commands are run from the root of the project, from a terminal:
+```sh
+npm install
+npm run dev       # starts the dev server at localhost:4321/cv
+npm run build     # production build to ./dist/
+npm run preview   # preview the production build locally
+```
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+## Deployment
 
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Pushing to `main` automatically builds and deploys to GitHub Pages via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
