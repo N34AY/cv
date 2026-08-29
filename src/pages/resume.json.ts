@@ -1,5 +1,7 @@
 import type { APIRoute } from "astro";
+import { getImage } from "astro:assets";
 import { getCollection } from "astro:content";
+import photo from "../assets/photo.png";
 
 const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -26,11 +28,15 @@ export const GET: APIRoute = async ({ site }) => {
       url: c.data.href,
     }));
 
+  const ogImage = await getImage({ src: photo, width: 400, height: 400, format: "jpg" });
+  const image = site ? new URL(ogImage.src, site).href : undefined;
+
   const resume = {
     $schema: "https://raw.githubusercontent.com/jsonresume/resume-schema/master/schema.json",
     basics: {
       name: header.data.name,
       label: header.data.title,
+      image,
       email,
       url: site ? new URL(import.meta.env.BASE_URL, site).href : undefined,
       summary: header.body?.trim(),

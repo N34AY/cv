@@ -1,5 +1,7 @@
 ---
+import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
+import photo from '../../assets/photo.png';
 
 const { id } = Astro.props;
 
@@ -14,6 +16,14 @@ const contacts = (await getCollection('contacts')).sort((a, b) => a.data.order -
   id={id}
   class="mx-auto max-w-3xl px-6 py-16 text-center"
 >
+  <Image
+    src={photo}
+    alt={name}
+    width={128}
+    height={128}
+    densities={[1, 2, 3]}
+    class="mx-auto mb-6 h-32 w-32 rounded-full object-cover shadow-md"
+  />
   <h1 class="text-4xl font-bold tracking-tight text-slate-900">
     {name}
   </h1>
